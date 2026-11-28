@@ -1,0 +1,63 @@
+
+{% extends "layout.html" %}
+
+{% block title %}{{ recipe.title }}{% endblock %}
+
+{% block content %}
+
+<h2>{{ recipe.title }}</h2>
+
+<h3>Ainekset</h3>
+<p>{{ recipe.ingredients }}</p>
+
+<h3>Valmistusohje</h3>
+<p>{{ recipe.instructions }}</p>
+
+<hr>
+
+<h3>Kommentit</h3>
+
+{% for comment in comments %}
+    <p>
+        <strong>{{ comment.username }}</strong>
+    </p>
+
+    <p>{{ comment.content }}</p>
+
+    <hr>
+{% else %}
+    <p>Reseptillä ei ole vielä kommentteja.</p>
+{% endfor %}
+
+
+{% if session.get("user_id") and session["user_id"] != recipe.user_id %}
+    <h3>Lisää kommentti</h3>
+
+    <form action="{{ url_for('add_comment', recipe_id=recipe.id) }}"
+          method="post">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token }}">
+
+        <p>
+            <label for="content">Kommentti:</label>
+            <textarea id="content"
+                      name="content"
+                      rows="5"
+                      maxlength="1000"
+                      required></textarea>
+        </p>
+
+        <button type="submit">Lähetä kommentti</button>
+    </form>
+{% endif %}
+
+
+<p>
+    <a href="{{ url_for('index') }}">
+        Takaisin etusivulle
+    </a>
+</p>
+
+{% endblock %}

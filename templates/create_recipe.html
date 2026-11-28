@@ -1,39 +1,82 @@
 
-<!DOCTYPE html>
-<html lang="fi">
-<head>
-    <meta charset="UTF-8">
-    <title>Lisää resepti</title>
-</head>
-<body>
-    <h1>Lisää uusi resepti</h1>
+{% extends "layout.html" %}
 
-    <form action="{{ url_for('create_recipe') }}" method="post">
-        <input type="hidden"
-               name="csrf_token"
-               value="{{ csrf_token }}">
+{% block title %}Lisää resepti{% endblock %}
 
+{% block content %}
+
+<h2>Lisää uusi resepti</h2>
+
+<form action="{{ url_for('create_recipe') }}" method="post">
+    <input type="hidden"
+           name="csrf_token"
+           value="{{ csrf_token }}">
+
+    <p>
+        <label for="title">Reseptin nimi:</label>
+        <input type="text"
+               id="title"
+               name="title"
+               maxlength="100"
+               required>
+    </p>
+
+    <p>
+        <label for="ingredients">Ainekset:</label>
+        <textarea id="ingredients"
+                  name="ingredients"
+                  rows="8"
+                  maxlength="5000"
+                  required></textarea>
+    </p>
+
+    <p>
+        <label for="instructions">Valmistusohje:</label>
+        <textarea id="instructions"
+                  name="instructions"
+                  rows="10"
+                  maxlength="10000"
+                  required></textarea>
+    </p>
+
+<h3>Ruoan tyyppi</h3>
+
+{% for category in categories %}
+    {% if category.group_name == "type" %}
         <p>
-            <label for="title">Reseptin nimi:</label>
-            <input type="text" id="title" name="title"
-                   maxlength="100" required>
+            <label>
+                <input type="radio"
+                       name="type"
+                       value="{{ category.id }}"
+                       required>
+                {{ category.name }}
+            </label>
         </p>
+    {% endif %}
+{% endfor %}
 
+<h3>Ruokavalio</h3>
+
+{% for category in categories %}
+    {% if category.group_name == "diet" %}
         <p>
-            <label for="ingredients">Ainekset:</label>
-            <textarea id="ingredients" name="ingredients"
-                      rows="8" maxlength="5000" required></textarea>
+            <label>
+                <input type="checkbox"
+                       name="diets"
+                       value="{{ category.id }}">
+                {{ category.name }}
+            </label>
         </p>
+    {% endif %}
+{% endfor %}
 
-        <p>
-            <label for="instructions">Valmistusohje:</label>
-            <textarea id="instructions" name="instructions"
-                      rows="10" maxlength="10000" required></textarea>
-        </p>
+    <button type="submit">Tallenna resepti</button>
+</form>
 
-        <button type="submit">Tallenna resepti</button>
-    </form>
+<p>
+    <a href="{{ url_for('index') }}">
+        Takaisin etusivulle
+    </a>
+</p>
 
-    <p><a href="{{ url_for('index') }}">Takaisin etusivulle</a></p>
-</body>
-</html>
+{% endblock %}

@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}{% endblock %}</title>
+</head>
+<body>
+    <div class="header">
+        <h1>Ruokareseptisovellus</h1>
+    </div>
+
+    <div class="nav">
+        <nav>
+            <ul>
+                <li>
+                    <a href="{{ url_for('index') }}">Etusivu</a>
+                </li>
+
+                {% if session.get("user_id") %}
+                    <li>Olet kirjautunut sisään</li>
+
+                    <li>
+                        <a href="{{ url_for('create_recipe') }}">
+                            Lisää resepti
+                        </a>
+                    </li>
+
+                    <li>
+                        <form action="{{ url_for('logout') }}"
+                              method="post">
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="{{ csrf_token }}">
+                            <button type="submit">
+                                Kirjaudu ulos
+                            </button>
+                        </form>
+                    </li>
+                {% else %}
+                    <li>
+                        <a href="{{ url_for('login') }}">
+                            Kirjaudu sisään
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{{ url_for('register') }}">
+                            Rekisteröidy
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+
+    <div class="content">
+
+        {% for message in get_flashed_messages() %}
+            <p><strong>{{ message }}</strong></p>
+        {% endfor %}
+
+        {% block content %}{% endblock %}
+
+    </div>
+</body>
+</html>

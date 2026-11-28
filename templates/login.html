@@ -1,33 +1,38 @@
 
-<!DOCTYPE html>
-<html lang="fi">
-<head>
-    <meta charset="UTF-8">
-    <title>Kirjaudu sisään</title>
-</head>
-<body>
-    <h1>Kirjaudu sisään</h1>
+{% extends "layout.html" %}
 
-    <form action="/login" method="post">
-        <input type="hidden"
-               name="csrf_token"
-               value="{{ csrf_token }}">
+{% block title %}Kirjaudu sisään{% endblock %}
 
-        <p>
-            <label for="username">Käyttäjätunnus:</label>
-            <input type="text" id="username"
-                   name="username" required>
-        </p>
+{% block content %}
 
-        <p>
-            <label for="password">Salasana:</label>
-            <input type="password" id="password"
-                   name="password" required>
-        </p>
+<h2>Kirjaudu sisään</h2>
 
-        <button type="submit">Kirjaudu</button>
-    </form>
+<form action="{{ url_for('login') }}" method="post">
+    <input type="hidden"
+           name="csrf_token"
+           value="{{ csrf_token }}">
 
-    <p><a href="/">Takaisin etusivulle</a></p>
-</body>
-</html>
+    <p>
+        <label for="username">Käyttäjätunnus:</label>
+        <input type="text"
+               id="username"
+               name="username"
+               required>
+    </p>
+
+    <p>
+        <label for="password">Salasana:</label>
+        <input type="password"
+               id="password"
+               name="password"
+               required>
+    </p>
+
+    <button type="submit">Kirjaudu</button>
+</form>
+
+<p>
+    <a href="{{ url_for('index') }}">Takaisin etusivulle</a>
+</p>
+
+{% endblock %}

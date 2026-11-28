@@ -1,54 +1,43 @@
-<!DOCTYPE htlm>
 
-<html lang="fi"> 
-<head>
-    <meta charset = "UTF-8">
-    <title>Ruokareseptit</title>
-</head>
+{% extends "layout.html" %}
 
-<body>
+{% block title %}Ruokareseptit{% endblock %}
 
+{% block content %}
 
-<nav>
-    <a href="{{ url_for('index') }}">Etusivu</a>
+<p>Tervetuloa jakamaan ruokareseptejä</p>
 
-    {% if session.get("user_id") %}
-        <span>Olet kirjautunut sisään</span>
-
-        <a href="{{ url_for('create_recipe') }}">Lisää resepti</a>
-
-        <form action="{{ url_for('logout') }}" method="post">
-            <input type="hidden"
-                   name="csrf_token"
-                   value="{{ csrf_token }}">
-            <button type="submit">Kirjaudu ulos</button>
-        </form>
-    {% else %}
-        <a href="{{ url_for('login') }}">Kirjaudu sisään</a>
-        <a href="{{ url_for('register') }}">Rekisteröidy</a>
-    {% endif %}
-</nav>
-
-
-    <h1>Ruokareseptisovellus</h1>
-
-
-    <p>Tervetuloa jakamaan ruokareseptejä</p>
-
-
-    <h2>Reseptit</h2>
-
-
+<h2>Reseptit</h2>
 
 <form action="{{ url_for('index') }}" method="get">
     <label for="search">Etsi reseptejä:</label>
-    <input type="text" id="search" name="search"
-           value="{{ search }}" maxlength="100">
+    <input type="text"
+           id="search"
+           name="search"
+           value="{{ search }}"
+           maxlength="100">
     <button type="submit">Hae</button>
 </form>
 
 {% for recipe in recipes %}
-    <h3>{{ recipe.title }}</h3>
+    <h3><a href="{{ url_for('show_recipe', recipe_id = recipe.id) }}">{{ recipe.title }}</a></h3>
+
+
+{% if recipe.categories %}
+    <p>
+        Luokittelut: {{ recipe.categories }}
+    </p>
+{% else %}
+    <p>Ei luokitteluja.</p>
+{% endif %}
+
+
+    <p>
+    Lisännyt:
+    <a href="{{ url_for('show_user', user_id=recipe.user_id) }}">
+        Näytä käyttäjäsivu
+    </a>
+</p>
 
     <h4>Ainekset</h4>
     <p>{{ recipe.ingredients }}</p>
@@ -78,5 +67,4 @@
     <p>Reseptejä ei ole vielä lisätty.</p>
 {% endfor %}
 
-</body>
-</html>
+{% endblock %}

@@ -120,13 +120,7 @@ def add_comment(recipe_id):
     if "user_id" not in session:
         return redirect(url_for("login"))
 
-    token = request.form.get("csrf_token", "")
-    expected_token = session.get("csrf_token", "")
-
-    if not expected_token or not secrets.compare_digest(
-        token, expected_token
-    ):
-        abort(403)
+    check_csrf()
 
     content = request.form.get("content", "").strip()
 
@@ -334,13 +328,7 @@ def create_recipe():
             categories=categories
         )
 
-    token = request.form.get("csrf_token", "")
-    expected_token = session.get("csrf_token", "")
-
-    if not expected_token or not secrets.compare_digest(
-        token, expected_token
-    ):
-        abort(403)
+    check_csrf()
 
     title = request.form.get("title", "").strip()
     ingredients = request.form.get("ingredients", "").strip()
@@ -470,13 +458,7 @@ def edit_recipe(recipe_id):
                 selected_categories = selected_categories
             )
 
-        token = request.form.get("csrf_token", "")
-        expected_token = session.get("csrf_token", "")
-
-        if not expected_token or not secrets.compare_digest(
-            token, expected_token
-        ):
-            abort(403)
+        check_csrf()
 
 
         title = request.form.get("title", "").strip()

@@ -37,6 +37,32 @@ def check_csrf():
         abort(403)
 
 
+def validate_recipe(title, ingredients, instructions,
+                    type_ids, diet_ids):
+
+    errors = []
+
+    if not 1 <= len(title) <= 100:
+        errors.append(
+            "Reseptin nimen pituuden pitää olla 1-100 merkkiä"
+        )
+
+    if not 1 <= len(ingredients) <= 5000:
+        errors.append(
+            "Ainesten pituuden pitää olla 1-5000 merkkiä"
+        )
+
+    if not 1 <= len(instructions) <= 10000:
+        errors.append(
+            "Valmistusohjeen pituuden pitää olla 1-10000 merkkiä"
+        )
+
+    if not categories.validate_categories(type_ids, diet_ids):
+        errors.append("Valitut luokittelut eivät kelpaa")
+
+    return errors
+
+
 @app.route("/")
 def index():
     search = request.args.get("search", "").strip()
@@ -232,17 +258,16 @@ def create_recipe():
     type_ids = request.form.getlist("type")
     diet_ids = request.form.getlist("diets")
 
-    if not title or len(title) > 100:
-        return "Reseptin nimi ei kelpaa", 400
+    errors = validate_recipe(
+        title,
+        ingredients,
+        instructions,
+        type_ids,
+        diet_ids
+    )
 
-    if not ingredients or len(ingredients) > 5000:
-        return "Ainekset eivät kelpaa", 400
-
-    if not instructions or len(instructions) > 10000:
-        return "Valmistusohje ei kelpaa", 400
-
-    if not categories.validate_categories(type_ids, diet_ids):
-        abort(400)
+    if errors:
+        return "\n".join(errors), 400
 
     selected_ids = type_ids + diet_ids
 
@@ -299,17 +324,16 @@ def edit_recipe(recipe_id):
     type_ids = request.form.getlist("type")
     diet_ids = request.form.getlist("diets")
 
-    if not title or len(title) > 100:
-        return "Reseptin nimi ei kelpaa", 400
+    errors = validate_recipe(
+        title,
+        ingredients,
+        instructions,
+        type_ids,
+        diet_ids
+    )
 
-    if not ingredients or len(ingredients) > 5000:
-        return "Ainekset eivät kelpaa", 400
-
-    if not instructions or len(instructions) > 10000:
-        return "Valmistusohje ei kelpaa", 400
-
-    if not categories.validate_categories(type_ids, diet_ids):
-        abort(400)
+    if errors:
+        return "\n".join(errors), 400
 
     selected_ids = type_ids + diet_ids
 

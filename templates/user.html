@@ -1,22 +1,32 @@
-
 {% extends "layout.html" %}
 
-{% block title %}Käyttäjäsivu{% endblock %}
+{% block title %}{{ user.username }}{% endblock %}
 
 {% block content %}
 
 <h2>Käyttäjä: {{ user.username }}</h2>
 
-<p>Reseptejä yhteensä: {{ recipe_count }}</p>
+<p>Lisättyjä reseptejä: {{ recipe_count }}</p>
+<p>Kirjoitettuja kommentteja: {{ comment_count }}</p>
 
-<h3>Käyttäjän lisäämät reseptit</h3>
+<h3>Käyttäjän reseptit</h3>
 
-<ul>
-    {% for recipe in recipes %}
-        <li>{{ recipe.title }}</li>
-    {% else %}
-        <li>Käyttäjä ei ole vielä lisännyt reseptejä.</li>
-    {% endfor %}
-</ul>
+{% if recipes %}
+    <ul>
+        {% for recipe in recipes %}
+            <li>
+                <a href="{{ url_for('show_recipe', recipe_id=recipe.id) }}">
+                    {{ recipe.title }}
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>Käyttäjä ei ole vielä lisännyt reseptejä.</p>
+{% endif %}
+
+<p>
+    <a href="{{ url_for('index') }}">Takaisin etusivulle</a>
+</p>
 
 {% endblock %}

@@ -129,12 +129,14 @@ def show_user(user_id):
         abort(404)
 
     user_recipes = recipes.get_user_recipes(user_id)
+    comment_count = comments.get_user_comment_count(user_id)
 
     return render_template(
         "user.html",
         user=user,
         recipes=user_recipes,
-        recipe_count=len(user_recipes)
+        recipe_count=len(user_recipes),
+        comment_count=comment_count
     )
 
 

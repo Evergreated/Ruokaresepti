@@ -38,46 +38,13 @@ def check_csrf():
 def index():
     search = request.args.get("search", "").strip()
 
-    connection = db.get_connection()
-
-    try:
-        if search:
-            recipes = connection.execute(
-                """SELECT r.id, r.user_id, r.title,
-                          r.ingredients, r.instructions,
-                          GROUP_CONCAT(c.name, ', ') AS categories
-                   FROM recipes r
-                   LEFT JOIN recipe_categories rc
-                       ON r.id = rc.recipe_id
-                   LEFT JOIN categories c
-                       ON rc.category_id = c.id
-                   WHERE r.title LIKE ?
-                   GROUP BY r.id
-                   ORDER BY r.id DESC""",
-                ("%" + search + "%",)
-            ).fetchall()
-        else:
-            recipes = connection.execute(
-                """SELECT r.id, r.user_id, r.title,
-                          r.ingredients, r.instructions,
-                          GROUP_CONCAT(c.name, ', ') AS categories
-                   FROM recipes r
-                   LEFT JOIN recipe_categories rc
-                       ON r.id = rc.recipe_id
-                   LEFT JOIN categories c
-                       ON rc.category_id = c.id
-                   GROUP BY r.id
-                   ORDER BY r.id DESC"""
-            ).fetchall()
-    finally:
-        connection.close()
+    recipe_list = recipes.get_recipes(search)
 
     return render_template(
         "index.html",
-        recipes=recipes,
+        recipes=recipe_list,
         search=search
     )
-
 
 @app.route("/recipes/<int:recipe_id>")
 def show_recipe(recipe_id):

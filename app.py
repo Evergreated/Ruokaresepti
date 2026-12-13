@@ -100,8 +100,9 @@ def add_comment(recipe_id):
 
     content = request.form.get("content", "").strip()
 
-    if not content or len(content) > 1000:
-        abort(400)
+    if not 1 <= len(content) <= 1000:
+        flash("Kommentin pituuden pitää olla 1-1000 merkkiä")
+        return redirect(url_for("show_recipe", recipe_id=recipe_id))
 
     recipe = recipes.get_recipe(recipe_id)
 

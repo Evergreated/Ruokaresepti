@@ -9,6 +9,7 @@ from flask import(
 from werkzeug.security import generate_password_hash, check_password_hash
 
 import db
+import users
 
 
 app = Flask(__name__)
@@ -219,22 +220,18 @@ def register():
 
     password_hash = generate_password_hash(password)
 
-    connection = db.get_connection()
-
-    try: 
-        connection.execute(
-            """INSERT INTO users (username, password_hash)
-               values (?, ?)""", 
-               (username, password_hash)
-        )
-        connection.commit()
+    try:
+        users.create_user(username, password_hash)
 
     except sqlite3.IntegrityError:
-        flash("Käyttäjätunnus on jo käytössä") 
+        flash("Käyttäjätunnus on jo käytössä")
 
-        return render_template("register.html", csrf_token=expected_token, filled={"username": username}), 400
-    finally:
-        connection.close()
+        return render_template(
+            "register.html",
+            csrf_token=expected_token,
+            filled={"username": username}
+        ), 400
+
     
     session.pop("csrf_token", None)
     flash("Tunnuksen luomimen onnistui. Voit kirjautua sisään.")
@@ -255,12 +252,7 @@ def login():
     username = request.form.get("username", "").strip()
     password = request.form.get("password", "")
 
-    connection = db.get_connection()
-    user = connection.execute(
-        "SELECT id, password_hash FROM users WHERE username = ?",
-        (username,)
-    ).fetchone()
-    connection.close()
+    user = users.get_user_by_username(username)
 
     if user is None or not check_password_hash(
         user["password_hash"], password

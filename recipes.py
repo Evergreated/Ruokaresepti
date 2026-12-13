@@ -29,3 +29,13 @@ def get_recipes(search=""):
     sql += " GROUP BY r.id ORDER BY r.id DESC"
 
     return db.query(sql, params)
+
+
+def get_recipe(recipe_id):
+    sql = """SELECT id, user_id, title,
+                    ingredients, instructions
+             FROM recipes
+             WHERE id = ?"""
+
+    result = db.query(sql, (recipe_id,))
+    return result[0] if result else None

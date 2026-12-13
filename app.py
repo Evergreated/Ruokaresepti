@@ -11,6 +11,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 import db
 import users
 import recipes
+import comments
 
 app = Flask(__name__)
 app.secret_key = os.environ["SECRET_KEY"]
@@ -48,39 +49,18 @@ def index():
 
 @app.route("/recipes/<int:recipe_id>")
 def show_recipe(recipe_id):
-    connection = db.get_connection()
+    recipe = recipes.get_recipe(recipe_id)
 
-    try:
-        recipe = connection.execute(
-            """SELECT id, user_id, title,
-                      ingredients, instructions
-               FROM recipes
-               WHERE id = ?""",
-            (recipe_id,)
-        ).fetchone()
+    if recipe is None:
+        abort(404)
 
-        if recipe is None:
-            abort(404)
-
-        comments = connection.execute(
-            """SELECT c.id, c.content, c.user_id,
-                      u.username
-               FROM comments c
-               JOIN users u ON c.user_id = u.id
-               WHERE c.recipe_id = ?
-               ORDER BY c.id DESC""",
-            (recipe_id,)
-        ).fetchall()
-
-    finally:
-        connection.close()
+    recipe_comments = comments.get_comments(recipe_id)
 
     return render_template(
         "recipe.html",
         recipe=recipe,
-        comments=comments
+        comments=recipe_comments
     )
-
 
 
 @app.route("/recipes/<int:recipe_id>/comments", methods=["POST"])

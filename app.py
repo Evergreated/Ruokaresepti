@@ -358,7 +358,32 @@ def edit_recipe(recipe_id):
     )
 
     if errors:
-        return "\n".join(errors), 400
+        for error in errors:
+            flash(error)
+
+        filled = {
+            "id": recipe_id,
+            "user_id": recipe["user_id"],
+            "title": title,
+            "ingredients": ingredients,
+            "instructions": instructions
+        }
+
+        category_list = categories.get_categories()
+
+        selected_categories = {
+            category["id"]
+            for category in category_list
+            if str(category["id"]) in type_ids + diet_ids
+        }
+
+        return render_template(
+            "edit_recipe.html",
+            recipe=filled,
+            csrf_token=session["csrf_token"],
+            categories=category_list,
+            selected_categories=selected_categories
+        ), 400
 
     selected_ids = type_ids + diet_ids
 

@@ -109,3 +109,42 @@ def update_recipe(recipe_id, user_id, title, ingredients,
 
     finally:
         connection.close()
+
+
+def delete_recipe(recipe_id, user_id):
+    connection = db.get_connection()
+
+    try:
+        connection.execute("BEGIN IMMEDIATE")
+
+        recipe = connection.execute(
+            """SELECT id FROM recipes
+               WHERE id = ? AND user_id = ?""",
+            (recipe_id, user_id)
+        ).fetchone()
+
+        if recipe is None:
+            connection.rollback()
+            return False
+
+        connection.execute(
+            "DELETE FROM comments WHERE recipe_id = ?",
+            (recipe_id,)
+        )
+
+        connection.execute(
+            "DELETE FROM recipe_categories WHERE recipe_id = ?",
+            (recipe_id,)
+        )
+
+        connection.execute(
+            "DELETE FROM recipes WHERE id = ? AND user_id = ?",
+            (recipe_id, user_id)
+        )
+
+        connection.commit()
+
+        return True
+
+    finally:
+        connection.close()

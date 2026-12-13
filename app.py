@@ -8,7 +8,7 @@ from flask import(
 )
 from werkzeug.security import generate_password_hash, check_password_hash
 
-import db
+
 import users
 import recipes
 import comments
@@ -332,34 +332,20 @@ def delete_recipe(recipe_id):
 
     check_csrf()
 
-    connection = db.get_connection()
+    recipe = recipes.get_recipe(recipe_id)
 
-    try:
-        recipe = connection.execute(
-            "SELECT user_id FROM recipes WHERE id = ?",
-            (recipe_id,)
-        ).fetchone()
+    if recipe is None:
+        abort(404)
 
-        if recipe is None:
-            abort(404)
+    if recipe["user_id"] != session["user_id"]:
+        abort(403)
 
-        if recipe["user_id"] != session["user_id"]:
-            abort(403)
+    deleted = recipes.delete_recipe(
+        recipe_id,
+        session["user_id"]
+    )
 
-
-        connection.execute(
-            "DELETE FROM comments WHERE recipe_id = ?",
-             (recipe_id,)
-        )    
-
-        connection.execute(
-            "DELETE FROM recipe_categories WHERE recipe_id = ?",
-            (recipe_id,)
-        )
-        connection.execute("DELETE FROM recipes WHERE id = ? AND user_id = ?", (recipe_id, session["user_id"]))
-        connection.commit()
-
-    finally:
-        connection.close()
+    if not deleted:
+        abort(403)
 
     return redirect(url_for("index"))

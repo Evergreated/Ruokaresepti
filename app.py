@@ -196,11 +196,8 @@ def register():
 
         return render_template("register.html", csrf_token = token, filled={})
 
-    token = request.form.get("csrf_token", "")
-    expected_token = session.get("csrf_token","")
-
-    if not expected_token or not secrets.compare_digest(token, expected_token):
-        abort(403)
+    check_csrf()
+    expected_token = session["csrf_token"]
 
 
     username = request.form.get("username", "").strip()
@@ -253,13 +250,7 @@ def login():
         session["csrf_token"] = token
         return render_template("login.html", csrf_token=token)
 
-    token = request.form.get("csrf_token", "")
-    expected_token = session.get("csrf_token", "")
-
-    if not expected_token or not secrets.compare_digest(
-        token, expected_token
-    ):
-        return "Virheellinen lomakepyyntö", 403
+    check_csrf()
 
     username = request.form.get("username", "").strip()
     password = request.form.get("password", "")
@@ -288,13 +279,7 @@ def login():
 
 @app.route("/logout", methods=["POST"])
 def logout():
-    token = request.form.get("csrf_token", "")
-    expected_token = session.get("csrf_token", "")
-
-    if not expected_token or not secrets.compare_digest(
-        token, expected_token
-    ):
-        return "Virheellinen lomakepyyntö", 403
+    check_csrf()
 
     session.clear()
     return redirect(url_for("index"))

@@ -69,3 +69,43 @@ def add_recipe(user_id, title, ingredients, instructions, category_ids):
 
     finally:
         connection.close()
+
+
+
+def update_recipe(recipe_id, user_id, title, ingredients,
+                  instructions, category_ids):
+
+    connection = db.get_connection()
+
+    try:
+        cursor = connection.execute(
+            """UPDATE recipes
+               SET title = ?, ingredients = ?, instructions = ?
+               WHERE id = ? AND user_id = ?""",
+            (title, ingredients, instructions, recipe_id, user_id)
+        )
+
+        if cursor.rowcount != 1:
+            connection.rollback()
+            return False
+
+        connection.execute(
+            """DELETE FROM recipe_categories
+               WHERE recipe_id = ?""",
+            (recipe_id,)
+        )
+
+        for category_id in category_ids:
+            connection.execute(
+                """INSERT INTO recipe_categories
+                   (recipe_id, category_id)
+                   VALUES (?, ?)""",
+                (recipe_id, int(category_id))
+            )
+
+        connection.commit()
+
+        return True
+
+    finally:
+        connection.close()

@@ -259,123 +259,66 @@ def edit_recipe(recipe_id):
     if "user_id" not in session:
         return redirect(url_for("login"))
 
-    connection = db.get_connection()
+    recipe = recipes.get_recipe(recipe_id)
 
-    try:
-        recipe = connection.execute(
-            """SELECT id, user_id, title, ingredients, instructions
-               FROM recipes WHERE id = ?""",
-            (recipe_id,)
-        ).fetchone()
+    if recipe is None:
+        abort(404)
 
-        if recipe is None:
-            abort(404)
+    if recipe["user_id"] != session["user_id"]:
+        abort(403)
 
-        if recipe["user_id"] != session["user_id"]:
-            abort(403)
+    if request.method == "GET":
+        if "csrf_token" not in session:
+            session["csrf_token"] = secrets.token_urlsafe(32)
 
-        if request.method == "GET":
-            if "csrf_token" not in session:
-                session["csrf_token"] = secrets.token_urlsafe(32)
-            
-            categories = connection.execute(
-                """ SELECT id, group_name, name FROM categories ORDER BY id"""
-            ).fetchall()
+        category_list = categories.get_categories()
 
-            selected_rows = connection.execute(
-                """SELECT category_id FROM recipe_categories WHERE recipe_id = ?""", 
-                (recipe_id,)
-            ).fetchall()
-
-            selected_categories = {
-                row["category_id"] for row in selected_rows
-            }
-
-            return render_template(
-                "edit_recipe.html",
-                recipe=recipe,
-                csrf_token=session["csrf_token"],
-                categories = categories,
-                selected_categories = selected_categories
-            )
-
-        check_csrf()
-
-
-        title = request.form.get("title", "").strip()
-        ingredients = request.form.get("ingredients", "").strip()
-        instructions = request.form.get("instructions", "").strip()
-
-        type_ids = request.form.getlist("type")
-        diet_ids = request.form.getlist("diets")
-
-        if not title or len(title) > 100:
-            return "Reseptin nimi ei kelpaa", 400
-
-        if not ingredients or len(ingredients) > 5000:
-            return "Ainekset eivät kelpaa", 400
-
-        if not instructions or len(instructions) > 10000:
-            return "Valmistusohje ei kelpaa", 400
-
-        categories = connection.execute(
-            "SELECT id, group_name FROM categories"
-        ).fetchall()
-
-        valid_types = {
-            str(category["id"])
-            for category in categories
-            if category["group_name"] == "type"
-        }
-
-        valid_diets = {
-            str(category["id"])
-            for category in categories
-            if category["group_name"] == "diet"
-        }
-
-        if len(type_ids) != 1 or type_ids[0] not in valid_types:
-            abort(400)
-
-        if (
-            any(diet_id not in valid_diets for diet_id in diet_ids)
-            or len(diet_ids) != len(set(diet_ids))
-        ):
-            abort(400)
-
-        connection.execute(
-            """UPDATE recipes
-               SET title = ?, ingredients = ?, instructions = ?
-               WHERE id = ? AND user_id = ?""",
-            (
-                title,
-                ingredients,
-                instructions,
-                recipe_id,
-                session["user_id"]
-            )
+        selected_categories = categories.get_selected_categories(
+            recipe_id
         )
 
-        connection.execute(
-            "DELETE FROM recipe_categories WHERE recipe_id = ?",
-            (recipe_id,)
+        return render_template(
+            "edit_recipe.html",
+            recipe=recipe,
+            csrf_token=session["csrf_token"],
+            categories=category_list,
+            selected_categories=selected_categories
         )
 
-        selected_ids = [type_ids[0]] + diet_ids
+    check_csrf()
 
-        for category_id in selected_ids:
-            connection.execute(
-                """INSERT INTO recipe_categories
-                   (recipe_id, category_id)
-                   VALUES (?, ?)""",
-                (recipe_id, int(category_id))
-            )
+    title = request.form.get("title", "").strip()
+    ingredients = request.form.get("ingredients", "").strip()
+    instructions = request.form.get("instructions", "").strip()
 
-        connection.commit()
+    type_ids = request.form.getlist("type")
+    diet_ids = request.form.getlist("diets")
 
+    if not title or len(title) > 100:
+        return "Reseptin nimi ei kelpaa", 400
 
-    finally:
-        connection.close()
+    if not ingredients or len(ingredients) > 5000:
+        return "Ainekset eivät kelpaa", 400
+
+    if not instructions or len(instructions) > 10000:
+        return "Valmistusohje ei kelpaa", 400
+
+    if not categories.validate_categories(type_ids, diet_ids):
+        abort(400)
+
+    selected_ids = type_ids + diet_ids
+
+    updated = recipes.update_recipe(
+        recipe_id,
+        session["user_id"],
+        title,
+        ingredients,
+        instructions,
+        selected_ids
+    )
+
+    if not updated:
+        abort(403)
 
     return redirect(url_for("index"))
 

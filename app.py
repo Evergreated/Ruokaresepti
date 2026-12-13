@@ -30,9 +30,10 @@ def check_csrf():
     token = request.form.get("csrf_token", "")
     expected_token = session.get("csrf_token", "")
 
-    if not expected_token or not secrets.compare_digest(
-        token, expected_token
-    ):
+    if not expected_token or not token.isascii():
+        abort(403)
+
+    if not secrets.compare_digest(token, expected_token):
         abort(403)
 
 

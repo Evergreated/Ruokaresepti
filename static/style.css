@@ -177,3 +177,85 @@ hr {
         font-size: 24px;
     }
 }
+
+
+
+/* Recipe cards */
+
+.recipe-card {
+    background-color: #fafcfa;
+    border: 1px solid #dddddd;
+    border-left: 4px solid #2e7d32;
+    border-radius: 6px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.recipe-card h3 {
+    margin-top: 0;
+}
+
+
+/* Recipe text and comments */
+
+.recipe-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+
+/* Notification messages */
+
+.message {
+    background-color: #fff3cd;
+    border: 1px solid #e0c36c;
+    border-radius: 5px;
+    padding: 12px;
+    margin-bottom: 15px;
+    color: #664d03;
+}
+
+
+/* Delete buttons */
+
+.delete-button {
+    background-color: #b71c1c;
+    color: white;
+}
+
+.delete-button:hover {
+    background-color: #8e1515;
+}
+
+
+/* Recipe actions */
+
+.recipe-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 15px;
+}
+
+.recipe-actions form {
+    margin: 0;
+}
+
+
+/* Comment cards */
+
+.comment-card {
+    background-color: #fafcfa;
+    border: 1px solid #dddddd;
+    border-radius: 6px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.comment-card p:first-child {
+    margin-top: 0;
+}
+
+.comment-card p:last-child {
+    margin-bottom: 0;
+}

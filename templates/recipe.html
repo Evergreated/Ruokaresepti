@@ -8,23 +8,27 @@
 <h2>{{ recipe.title }}</h2>
 
 <h3>Ainekset</h3>
-<p>{{ recipe.ingredients }}</p>
+<p class="recipe-text">{{ recipe.ingredients }}</p>
 
 <h3>Valmistusohje</h3>
-<p>{{ recipe.instructions }}</p>
+<p class="recipe-text">{{ recipe.instructions }}</p>
 
 <hr>
 
 <h3>Kommentit</h3>
 
 {% for comment in comments %}
-    <p>
-        <strong>{{ comment.username }}</strong>
-    </p>
+    <div class="comment-card">
+        <p>
+            <strong>
+                <a href="{{ url_for('show_user', user_id=comment.user_id) }}">
+                    {{ comment.username }}
+                </a>
+            </strong>
+        </p>
 
-    <p>{{ comment.content }}</p>
-
-    <hr>
+        <p class="recipe-text">{{ comment.content }}</p>
+    </div>
 {% else %}
     <p>Reseptillä ei ole vielä kommentteja.</p>
 {% endfor %}

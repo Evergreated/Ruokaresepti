@@ -1,11 +1,10 @@
-
 {% extends "layout.html" %}
 
 {% block title %}Ruokareseptit{% endblock %}
 
 {% block content %}
 
-<p>Tervetuloa jakamaan ruokareseptejä</p>
+<p>Tervetuloa jakamaan ruokareseptejä!</p>
 
 <h2>Reseptit</h2>
 
@@ -20,51 +19,64 @@
 </form>
 
 {% for recipe in recipes %}
-    <h3><a href="{{ url_for('show_recipe', recipe_id = recipe.id) }}">{{ recipe.title }}</a></h3>
+    <div class="recipe-card">
 
+        <h3>
+            <a href="{{ url_for('show_recipe', recipe_id=recipe.id) }}">
+                {{ recipe.title }}
+            </a>
+        </h3>
 
-{% if recipe.categories %}
-    <p>
-        Luokittelut: {{ recipe.categories }}
-    </p>
+        {% if recipe.categories %}
+            <p>Luokittelut: {{ recipe.categories }}</p>
+        {% else %}
+            <p>Ei luokitteluja.</p>
+        {% endif %}
+
+        <p>
+            Lisännyt:
+            <a href="{{ url_for('show_user', user_id=recipe.user_id) }}">
+                {{ recipe.username }}
+            </a>
+        </p>
+
+        <h4>Ainekset</h4>
+        <p class="recipe-text">{{ recipe.ingredients }}</p>
+
+        <h4>Valmistusohje</h4>
+        <p class="recipe-text">{{ recipe.instructions }}</p>
+
+        {% if session.get("user_id") == recipe.user_id %}
+            <div class="recipe-actions">
+
+                <a href="{{ url_for('edit_recipe',
+                                    recipe_id=recipe.id) }}">
+                    Muokkaa
+                </a>
+
+                <form action="{{ url_for('delete_recipe',
+                                         recipe_id=recipe.id) }}"
+                      method="post">
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token }}">
+
+                    <button type="submit" class="delete-button">
+                        Poista resepti
+                    </button>
+                </form>
+
+            </div>
+        {% endif %}
+
+    </div>
+
 {% else %}
-    <p>Ei luokitteluja.</p>
-{% endif %}
-
-
-    <p>
-    Lisännyt:
-    <a href="{{ url_for('show_user', user_id=recipe.user_id) }}">
-        {{ recipe.username }}
-    </a>
-</p>
-
-    <h4>Ainekset</h4>
-    <p>{{ recipe.ingredients }}</p>
-
-    <h4>Valmistusohje</h4>
-    <p>{{ recipe.instructions }}</p>
-
-    {% if session.get("user_id") == recipe.user_id %}
-        <a href="{{ url_for('edit_recipe',
-                           recipe_id=recipe.id) }}">
-            Muokkaa
-        </a>
-
-        <form action="{{ url_for('delete_recipe',
-                               recipe_id=recipe.id) }}"
-              method="post">
-            <input type="hidden"
-                   name="csrf_token"
-                   value="{{ csrf_token }}">
-
-            <button type="submit">Poista resepti</button>
-        </form>
+    {% if search %}
+        <p>Hakua vastaavia reseptejä ei löytynyt.</p>
+    {% else %}
+        <p>Reseptejä ei ole vielä lisätty.</p>
     {% endif %}
-
-    <hr>
-{% else %}
-    <p>Reseptejä ei ole vielä lisätty.</p>
 {% endfor %}
 
 {% endblock %}

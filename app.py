@@ -126,6 +126,7 @@ def register():
 
     username = request.form.get("username", "").strip()
     password = request.form.get("password", "")
+    password_again = request.form.get("password_again", "")
 
     errors = []
 
@@ -134,6 +135,9 @@ def register():
     
     if not 8 <= len(password) <= 128:
         errors.append("Salasanan pituuden pitää olla 8-128 merkkiä")
+
+    if password != password_again:
+        errors.append("Salasanat eivät täsmää")
 
     if errors: 
         for error in errors:

@@ -38,3 +38,13 @@ INSERT INTO categories (group_name, name) VALUES
 ('diet', 'Laktoositon'),
 ('diet', 'Gluteeniton'),
 ('diet', 'Vegaaninen');
+
+
+CREATE TABLE comments (
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    recipe_id INTEGER NOT NULL,
+    content TEXT NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (recipe_id) REFERENCES recipes(id)
+);

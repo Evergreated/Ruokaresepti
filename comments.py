@@ -10,3 +10,10 @@ def get_comments(recipe_id):
              ORDER BY c.id DESC"""
 
     return db.query(sql, (recipe_id,))
+
+
+def add_comment(user_id, recipe_id, content):
+    sql = """INSERT INTO comments (user_id, recipe_id, content)
+             VALUES (?, ?, ?)"""
+
+    return db.execute(sql, (user_id, recipe_id, content))

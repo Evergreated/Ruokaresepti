@@ -25,6 +25,13 @@
                             Lisää resepti
                         </a>
                     </li>
+                    
+
+                    <li>
+                        <a href="{{ url_for('show_user', user_id=session['user_id']) }}">
+                            Oma profiili
+                        </a>
+                    </li>
 
                     <li>
                         <form action="{{ url_for('logout') }}"

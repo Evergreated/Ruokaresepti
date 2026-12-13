@@ -13,8 +13,10 @@ def get_user_recipes(user_id):
 def get_recipes(search=""):
     sql = """SELECT r.id, r.user_id, r.title,
                     r.ingredients, r.instructions,
+                    u.username,
                     GROUP_CONCAT(c.name, ', ') AS categories
              FROM recipes r
+             JOIN users u ON r.user_id = u.id
              LEFT JOIN recipe_categories rc
                  ON r.id = rc.recipe_id
              LEFT JOIN categories c

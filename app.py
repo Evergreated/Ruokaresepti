@@ -10,7 +10,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 import db
 import users
-
+import recipes
 
 app = Flask(__name__)
 app.secret_key = os.environ["SECRET_KEY"]
@@ -159,33 +159,18 @@ def add_comment(recipe_id):
 
 @app.route("/user/<int:user_id>")
 def show_user(user_id):
-    connection = db.get_connection()
+    user = users.get_user(user_id)
 
-    try:
-        user = connection.execute(
-            "SELECT id, username FROM users WHERE id = ?",
-            (user_id,)
-        ).fetchone()
+    if user is None:
+        abort(404)
 
-        if user is None:
-            abort(404)
-
-        recipes = connection.execute(
-            """SELECT id, title
-               FROM recipes
-               WHERE user_id = ?
-               ORDER BY id DESC""",
-            (user_id,)
-        ).fetchall()
-
-    finally:
-        connection.close()
+    user_recipes = recipes.get_user_recipes(user_id)
 
     return render_template(
         "user.html",
         user=user,
-        recipes=recipes,
-        recipe_count=len(recipes)
+        recipes=user_recipes,
+        recipe_count=len(user_recipes)
     )
 
 

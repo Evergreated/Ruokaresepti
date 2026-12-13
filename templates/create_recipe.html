@@ -1,4 +1,3 @@
-
 {% extends "layout.html" %}
 
 {% block title %}Lisää resepti{% endblock %}
@@ -17,6 +16,7 @@
         <input type="text"
                id="title"
                name="title"
+               value="{{ filled.title }}"
                maxlength="100"
                required>
     </p>
@@ -27,7 +27,7 @@
                   name="ingredients"
                   rows="8"
                   maxlength="5000"
-                  required></textarea>
+                  required>{{ filled.ingredients }}</textarea>
     </p>
 
     <p>
@@ -36,39 +36,41 @@
                   name="instructions"
                   rows="10"
                   maxlength="10000"
-                  required></textarea>
+                  required>{{ filled.instructions }}</textarea>
     </p>
 
-<h3>Ruoan tyyppi</h3>
+    <h3>Ruoan tyyppi</h3>
 
-{% for category in categories %}
-    {% if category.group_name == "type" %}
-        <p>
-            <label>
-                <input type="radio"
-                       name="type"
-                       value="{{ category.id }}"
-                       required>
-                {{ category.name }}
-            </label>
-        </p>
-    {% endif %}
-{% endfor %}
+    {% for category in categories %}
+        {% if category.group_name == "type" %}
+            <p>
+                <label>
+                    <input type="radio"
+                           name="type"
+                           value="{{ category.id }}"
+                           {% if category.id in selected_categories %}checked{% endif %}
+                           required>
+                    {{ category.name }}
+                </label>
+            </p>
+        {% endif %}
+    {% endfor %}
 
-<h3>Ruokavalio</h3>
+    <h3>Ruokavalio</h3>
 
-{% for category in categories %}
-    {% if category.group_name == "diet" %}
-        <p>
-            <label>
-                <input type="checkbox"
-                       name="diets"
-                       value="{{ category.id }}">
-                {{ category.name }}
-            </label>
-        </p>
-    {% endif %}
-{% endfor %}
+    {% for category in categories %}
+        {% if category.group_name == "diet" %}
+            <p>
+                <label>
+                    <input type="checkbox"
+                           name="diets"
+                           value="{{ category.id }}"
+                           {% if category.id in selected_categories %}checked{% endif %}>
+                    {{ category.name }}
+                </label>
+            </p>
+        {% endif %}
+    {% endfor %}
 
     <button type="submit">Tallenna resepti</button>
 </form>

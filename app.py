@@ -187,7 +187,7 @@ def register():
 
     
     session.pop("csrf_token", None)
-    flash("Tunnuksen luomimen onnistui. Voit kirjautua sisään.")
+    flash("Tunnuksen luominen onnistui. Voit kirjautua sisään.")
 
     return redirect(url_for("index"))
 
@@ -246,7 +246,9 @@ def create_recipe():
         return render_template(
             "create_recipe.html",
             csrf_token=session["csrf_token"],
-            categories=category_list
+            categories=category_list,
+            filled={},
+            selected_categories=set()
         )
 
     check_csrf()
@@ -267,7 +269,30 @@ def create_recipe():
     )
 
     if errors:
-        return "\n".join(errors), 400
+        for error in errors:
+            flash(error)
+
+        filled = {
+            "title": title,
+            "ingredients": ingredients,
+            "instructions": instructions
+        }
+
+        category_list = categories.get_categories()
+
+        selected_categories = {
+            category["id"]
+            for category in category_list
+            if str(category["id"]) in type_ids + diet_ids
+        }
+
+        return render_template(
+            "create_recipe.html",
+            csrf_token=session["csrf_token"],
+            categories=category_list,
+            filled=filled,
+            selected_categories=selected_categories
+        ), 400
 
     selected_ids = type_ids + diet_ids
 

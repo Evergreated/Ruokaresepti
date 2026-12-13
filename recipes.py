@@ -39,3 +39,33 @@ def get_recipe(recipe_id):
 
     result = db.query(sql, (recipe_id,))
     return result[0] if result else None
+
+
+
+def add_recipe(user_id, title, ingredients, instructions, category_ids):
+    connection = db.get_connection()
+
+    try:
+        cursor = connection.execute(
+            """INSERT INTO recipes
+               (user_id, title, ingredients, instructions)
+               VALUES (?, ?, ?, ?)""",
+            (user_id, title, ingredients, instructions)
+        )
+
+        recipe_id = cursor.lastrowid
+
+        for category_id in category_ids:
+            connection.execute(
+                """INSERT INTO recipe_categories
+                   (recipe_id, category_id)
+                   VALUES (?, ?)""",
+                (recipe_id, int(category_id))
+            )
+
+        connection.commit()
+
+        return recipe_id
+
+    finally:
+        connection.close()

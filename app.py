@@ -12,6 +12,7 @@ import db
 import users
 import recipes
 import comments
+import categories
 
 app = Flask(__name__)
 app.secret_key = os.environ["SECRET_KEY"]
@@ -209,21 +210,12 @@ def create_recipe():
         if "csrf_token" not in session:
             session["csrf_token"] = secrets.token_urlsafe(32)
 
-        connection = db.get_connection()
-
-        try:
-            categories = connection.execute(
-                """SELECT id, group_name, name
-                   FROM categories
-                   ORDER BY id"""
-            ).fetchall()
-        finally:
-            connection.close()
+        category_list = categories.get_categories()
 
         return render_template(
             "create_recipe.html",
             csrf_token=session["csrf_token"],
-            categories=categories
+            categories=category_list
         )
 
     check_csrf()
@@ -232,7 +224,7 @@ def create_recipe():
     ingredients = request.form.get("ingredients", "").strip()
     instructions = request.form.get("instructions", "").strip()
 
-    type_id = request.form.get("type", "")
+    type_ids = request.form.getlist("type")
     diet_ids = request.form.getlist("diets")
 
     if not title or len(title) > 100:
@@ -244,67 +236,18 @@ def create_recipe():
     if not instructions or len(instructions) > 10000:
         return "Valmistusohje ei kelpaa", 400
 
-    connection = db.get_connection()
+    if not categories.validate_categories(type_ids, diet_ids):
+        abort(400)
 
-    try:
-        categories = connection.execute(
-            "SELECT id, group_name FROM categories"
-        ).fetchall()
+    selected_ids = type_ids + diet_ids
 
-        valid_types = {
-            str(category["id"])
-            for category in categories
-            if category["group_name"] == "type"
-        }
-
-        valid_diets = {
-            str(category["id"])
-            for category in categories
-            if category["group_name"] == "diet"
-        }
-
-        if type_id not in valid_types:
-            abort(400)
-
-        if (
-            any(diet_id not in valid_diets for diet_id in diet_ids)
-            or len(diet_ids) != len(set(diet_ids))
-        ):
-            abort(400)
-
-        cursor = connection.execute(
-            """INSERT INTO recipes
-               (user_id, title, ingredients, instructions)
-               VALUES (?, ?, ?, ?)""",
-            (
-                session["user_id"],
-                title,
-                ingredients,
-                instructions
-            )
-        )
-
-        recipe_id = cursor.lastrowid
-
-        connection.execute(
-            """INSERT INTO recipe_categories
-               (recipe_id, category_id)
-               VALUES (?, ?)""",
-            (recipe_id, int(type_id))
-        )
-
-        for diet_id in diet_ids:
-            connection.execute(
-                """INSERT INTO recipe_categories
-                   (recipe_id, category_id)
-                   VALUES (?, ?)""",
-                (recipe_id, int(diet_id))
-            )
-
-        connection.commit()
-
-    finally:
-        connection.close()
+    recipes.add_recipe(
+        session["user_id"],
+        title,
+        ingredients,
+        instructions,
+        selected_ids
+    )
 
     return redirect(url_for("index"))
 

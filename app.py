@@ -23,6 +23,14 @@ def inject_auth():
     return {"csrf_token": session.get("csrf_token")}
 
 
+def check_csrf():
+    token = request.form.get("csrf_token", "")
+    expected_token = session.get("csrf_token", "")
+
+    if not expected_token or not secrets.compare_digest(
+        token, expected_token
+    ):
+        abort(403)
 
 
 @app.route("/")
@@ -556,13 +564,7 @@ def delete_recipe(recipe_id):
     if "user_id" not in session:
         return redirect(url_for("login"))
 
-    token = request.form.get("csrf_token", "")
-    expected_token = session.get("csrf_token", "")
-
-    if not expected_token or not secrets.compare_digest(
-        token, expected_token
-    ):
-        abort(403)
+    check_csrf()
 
     connection = db.get_connection()
 
